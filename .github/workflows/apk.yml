@@ -41,6 +41,7 @@ jobs:
           python3 icono.py
           echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#E7EAEE</color></resources>' > android/app/src/main/res/values/ic_launcher_background.xml
       - run: npx cap sync android
+      - run: grep -c "Mover" www/index.html android/app/src/main/assets/public/index.html
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk Ocultx.apk
       - uses: actions/upload-artifact@v4
