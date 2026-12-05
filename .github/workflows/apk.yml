@@ -29,3 +29,21 @@ jobs:
           cat > icono.py <<'EOF'
           from PIL import Image
           import glob
+          im = Image.open('www/icon-512.png').convert('RGB')
+          for d in glob.glob('android/app/src/main/res/mipmap-*'):
+              for n in ('ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png'):
+                  try:
+                      t = Image.open(d + '/' + n)
+                      im.resize(t.size).save(d + '/' + n)
+                  except Exception:
+                      pass
+          EOF
+          python3 icono.py
+          echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#E7EAEE</color></resources>' > android/app/src/main/res/values/ic_launcher_background.xml
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Ocultx.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ocultx
+          path: Ocultx.apk
