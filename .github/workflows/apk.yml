@@ -20,6 +20,20 @@ jobs:
           cp node_modules/@vladmandic/face-api/model/ssd_mobilenetv1_model* www/fa/model/
           cp node_modules/@vladmandic/face-api/model/tiny_face_detector_model* www/fa/model/
       - run: npx cap add android
+       - name: Icono
+        run: |
+          pip install -q pillow
+          python3 - <<'P'
+          from PIL import Image
+          import glob
+          im=Image.open('www/icon-512.png').convert('RGB')
+          for d in glob.glob('android/app/src/main/res/mipmap-*'):
+              for n in ('ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png'):
+                  try:
+                      t=Image.open(d+'/'+n); im.resize(t.size).save(d+'/'+n)
+                  except Exception: pass
+          P
+          echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#E7EAEE</color></resources>' > android/app/src/main/res/values/ic_launcher_background.xml
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
